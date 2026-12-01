@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>Paddle OCR 跨平台编译部署 | sethome的橱窗 个人博客</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="description" content="出于某种原因，我需要在某平台上打包编译paddleocr的组件，中间踩了很多坑。 简单在这里总结一下吧。有其他问题可以留言。 文章末尾我给出已经编译好的文件，有需要自取。 环境不用多说，CMake和Git必备。GCC建议自备10+，官方推荐8和5，看个人，不使用官方推荐的版本，还是建议全自己编译一下">
+  <meta name="keywords" content="technique,中文">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://unpkg.com/aos@3.0.0-beta.6/dist/aos.css">
+  <link rel="stylesheet" href="/styles/main.css">
+
+  <style>[data-aos]:not(.aos-init) { opacity: 1; transform: none; }</style>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/highlight.min.js"></script>
+  <script defer src="https://unpkg.com/aos@3.0.0-beta.6/dist/aos.js"></script>
+  <script defer src="/media/site.js"></script>
+</head>
+<body>
+  <div id="app" class="main" tabindex="-1">
+    <div class="sidebar">
+  <div class="top-container">
+    <div class="top-header-container">
+      <a class="site-title-container" href="/">
+        <img src="/images/avatar.png" class="site-logo" alt="">
+        <h1 class="site-title"><span>sethome的橱窗</span> <span>个人博客</span></h1>
+      </a>
+      <div class="menu-btn" role="button" tabindex="0" aria-label="菜单" aria-expanded="false" aria-controls="site-nav"><div class="line"></div></div>
+    </div>
+    <div id="site-nav">
+      <a href="/" class="site-nav">首页 / Home</a>
+<a href="/tag/VvCd9lSL-/" class="site-nav">奇怪的项目 / Project</a>
+<a href="/gallery/" class="site-nav">照片 / Picture</a>
+<a href="/tags" class="site-nav">文章标签 / Article Tags</a>
+<a href="/archives" class="site-nav">文章列表 / Article List</a>
+<a href="/post/about" class="site-nav">关于 / About</a>
+<a href="/post/you-qing-lian-jie" class="site-nav" target="_blank" rel="noopener">友情链接 / ExchangeLink</a>
+    </div>
+  </div>
+  <div class="bottom-container">
+    <div class="social-container">
+      <a class="social-link" href="https://github.com/sethome2" target="_blank" rel="noopener" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+      <a class="social-link" href="https://space.bilibili.com/38527247" target="_blank" rel="noopener" aria-label="哔哩哔哩"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+      <a class="social-link rss" href="/atom.xml" target="_blank" rel="noopener" aria-label="RSS"><i class="fa-solid fa-rss" aria-hidden="true"></i></a>
+    </div>
+    <p class="copyright-notice">除另有声明外，图片不得商用，商业电邮。文章转载与引用请附上链接。本站原创文章及图片未经授权不得用于 AI 模型训练、微调或训练数据集构建。</p>
+    <div class="registration-links">
+      <a href="http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=45012202000129">桂公网安备 45012202000129号</a>
+      <a href="http://www.beian.miit.gov.cn/">桂ICP备2022001235号-1</a>
+    </div>
+  </div>
+</div>
+    <div class="main-container">
+      <div class="content-container" data-aos="fade-up">
+        <div class="post-detail">
+      <h2 class="post-title">Paddle OCR 跨平台编译部署</h2>
+      <div class="post-date">2022-09-27</div>
+      <div class="post-content" v-pre>
+<p>出于某种原因，我需要在某平台上打包编译paddleocr的组件，中间踩了很多坑。<br>
+简单在这里总结一下吧。有其他问题可以留言。<br>
+文章末尾我给出已经编译好的文件，有需要自取。</p>
+<p>环境不用多说，CMake和Git必备。GCC建议自备10+，官方推荐8和5，看个人，不使用官方推荐的版本，还是建议全自己编译一下。</p>
+<h1 id="编译opencv">编译openCV</h1>
+<p>首先编译openCV，openCV似乎3和4都可以（不作确定与保证），在官方的readme里面写得很清楚，openCV毕竟是大项目，基本上不会出现问题。<br>
+我用的是官方推荐的3.4.7，似乎4.5.5也能在paddle中使用。<br>
+编译sh如下。</p>
+<pre><code class="language-shell"># 建议使用绝对路径
+root_path=&quot;/xxxxxxx/deployCpp/opencv-3.4.7&quot;
+install_path=${root_path}/opencv3
+build_dir=${root_path}/build
+
+rm -rf ${build_dir}
+mkdir ${build_dir}
+cd ${build_dir}
+
+cmake .. \
+    -DCMAKE_INSTALL_PREFIX=${install_path} \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DBUILD_SHARED_LIBS=OFF \
+    -DWITH_IPP=OFF \
+    -DBUILD_IPP_IW=OFF \
+    -DWITH_LAPACK=OFF \
+    -DWITH_EIGEN=OFF \
+    -DCMAKE_INSTALL_LIBDIR=lib64 \
+    -DWITH_ZLIB=ON \
+    -DBUILD_ZLIB=ON \
+    -DWITH_JPEG=ON \
+    -DBUILD_JPEG=ON \
+    -DWITH_PNG=ON \
+    -DBUILD_PNG=ON \
+    -DWITH_TIFF=ON \
+    -DBUILD_TIFF=ON
+
+make -jxx
+make install
+</code></pre>
+<p>接下来没什么好说的，等着滚动条滚动就行，openCV毕竟是国际大项目，没啥问题。</p>
+<p>编译完成后得到build文件，Linux系统接下来的OPENCV_DIR变量指向这个文件夹就行了，Windows参考VS版本，一般为指向build文件夹下的VC15文件夹。</p>
+<h1 id="编译paddlepaddle">编译paddlepaddle</h1>
+<p>clone paddlepaddle仓库，建议直接最新版本梭哈。<br>
+先说说Linux下的编译，在deploy/cpp_infer/tools内有编译脚本，我没用CUDA和CUDNN，纯CPU MKL部署。我是在英特尔CPU下部署的，据说openBLAS对AMD友好，就这样。<br>
+官方的预编译仓库地址：<a href="https://paddleinference.paddlepaddle.org.cn/user_guides/download_lib.html#linux">https://paddleinference.paddlepaddle.org.cn/user_guides/download_lib.html#linux</a><br>
+官方的手册：<a href="https://paddleinference.paddlepaddle.org.cn/user_guides/source_compile.html">https://paddleinference.paddlepaddle.org.cn/user_guides/source_compile.html</a><br>
+吐槽一下，现在越来越喜欢docker了，编译怎么也用docker。</p>
+<pre><code class="language-shell">sudo apt-get install gcc g++ make cmake git vim unrar python3 python3-dev python3-pip swig wget patchelf libopencv-dev
+pip3 install numpy protobuf wheel setuptools
+
+rm -rf build
+mkdir build
+cd build
+
+# 注意需要修改ulimit -n nofile属性
+# 在高版本ubuntu不起作用，需要手动修改/etc/systemd/system.conf
+# /etc/systemd/user.conf,添加 DefaultLimitNOFILE=65535
+# 在 /etc/security/limits.conf 添加以下两行
+# hard nofile 65535
+# soft nofile 65535
+ulimit -n 4096
+
+cmake  .. \
+    -DWITH_CONTRIB=OFF \
+    -DWITH_MKL=ON \
+    -DWITH_MKLDNN=ON  \
+    -DWITH_TESTING=OFF \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DWITH_INFERENCE_API_TEST=OFF \
+    -DON_INFER=ON \
+    -DWITH_PYTHON=ON
+
+# 可在此手动修改，针对高版本GCC
+# 在thr_party/protobuf 中的报错，将函数修改为const类型
+# paddle自己的报错，取消迭代器为const的限制
+# 再手动make clean
+# make -jx 即可
+
+make -j48
+make inference_lib_dist
+</code></pre>
+<p>等等，先别着急跑，有坑，paddle亲自给你挖的。<br>
+paddle里面所有的编译优化参数-O （IO戏称氧气）全部写成了小写-o3，-o其实是重命名的代码，于是乎会导致Cmake找不到。</p>
+<pre><code class="language-shell">nano CMakeList.txt 
+</code></pre>
+<p>把所有的-o3都改成-O3，就没问题了。</p>
+<p>paddle本体编译一般不会出现什么问题，Windows有官方的预编译包，直接下就好了，别折腾了。如果要折腾也一样，Windows有好用的CMake GUI，参数一填，也一样。Windows建议使用VS编译。</p>
+<h1 id="编译paddleocr-cpp_infer">编译paddleOCR cpp_infer</h1>
+<p>OK，现在我们有paddle本体和openCV了，开始编译paddleOCR里面的cpp_infer吧。<br>
+主要讲讲Linux，Windows有非常详细的官方教程，都别忘了改CMakeList.txt里面的-o3。<br>
+Windows 参考链接：<a href="https://github.com/PaddlePaddle/PaddleOCR/blob/release/2.6/deploy/cpp_infer/docs/windows_vs2019_build.md">https://github.com/PaddlePaddle/PaddleOCR/blob/release/2.6/deploy/cpp_infer/docs/windows_vs2019_build.md</a><br>
+Windows 没啥坑可以踩，别忘了拷贝DLL哦。</p>
+<p>Linux编译脚本如下</p>
+<pre><code class="language-shell">OPENCV_DIR=&quot;/xxxx/deployCpp/opencv-3.4.7/opencv3&quot;
+LIB_DIR=&quot;/xxxx/deployCpp/paddlepaddle/Paddle/build&quot;
+paddle_inference_install_dir
+CUDA_LIB_DIR=your_cuda_lib_dir
+CUDNN_LIB_DIR=your_cudnn_lib_dir
+
+BUILD_DIR=build
+rm -rf ${BUILD_DIR}
+mkdir ${BUILD_DIR}
+cd ${BUILD_DIR}
+cmake .. \
+    -DPADDLE_LIB=${LIB_DIR} \
+    -DWITH_MKL=ON \
+    -DWITH_GPU=OFF \
+    -DWITH_STATIC_LIB=OFF \
+    -DWITH_TENSORRT=OFF \
+    -DOPENCV_DIR=${OPENCV_DIR} \
+    -DCUDNN_LIB=${CUDNN_LIB_DIR} \
+    -DCUDA_LIB=${CUDA_LIB_DIR} \
+    -DTENSORRT_DIR=${TENSORRT_DIR} \
+
+make -jxx
+</code></pre>
+<p>到此，编译结束了。可以看到build文件夹内生成的ppocr文件。Windows拷贝DLL就可以运行，Linux似乎包含了所有内容（仅限于完全自己编译），使用官方预编译似乎不行，需要手动拷贝一些.so文件。</p>
+<p>文件下载列表：<br>
+（懒得加，有时间先）</p>
+<p>洗出结果的正则：（适合摆烂用，到时候一起补全）</p>
+      </div>
+      <div class="tag-container"><a href="/tag/DPgomazXOf/" class="tag">technique</a>
+<a href="/tag/orC5ANx2z/" class="tag">中文</a></div>
+      <div class="next-post"><div class="next">下一篇</div><a href="/post/di-shi-san-jie-lan-qiao-bei-cc-b-zu-ge-ren-bi-sai-ti-jiao-dai-ma-bai-lan-bei/"><h3 class="post-title">第十三届蓝桥杯C/C++ B组个人比赛提交代码（摆烂杯</h3></a></div>
+    </div>
+      </div>
+    </div>
+  </div>
+  <button type="button" class="back-to-top" aria-label="回到顶部" title="回到顶部" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <path d="M13.73 4a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+    </svg>
+  </button>
+</body>
+</html>

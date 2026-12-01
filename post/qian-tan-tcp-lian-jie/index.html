@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>浅谈TCP连接 | sethome的橱窗 个人博客</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="description" content="唔，这个其实我读《计算机网络——自顶向下方法》（中文第七版）的一个笔记，说不上提炼吧。可以更具页码找到更详细的信息。 我们常常说TCP/IP协议，但是它们是可以拆分开，TCP只是运行在IP协议上的可靠，面向链接的一个协议。同样运行在IP协议上的，还有UDP协议，它更简单，但并没有那么可靠。理论上说，">
+  <meta name="keywords" content="ComputerNetwork,technique,中文">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://unpkg.com/aos@3.0.0-beta.6/dist/aos.css">
+  <link rel="stylesheet" href="/styles/main.css">
+
+  <style>[data-aos]:not(.aos-init) { opacity: 1; transform: none; }</style>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/highlight.min.js"></script>
+  <script defer src="https://unpkg.com/aos@3.0.0-beta.6/dist/aos.js"></script>
+  <script defer src="/media/site.js"></script>
+</head>
+<body>
+  <div id="app" class="main" tabindex="-1">
+    <div class="sidebar">
+  <div class="top-container">
+    <div class="top-header-container">
+      <a class="site-title-container" href="/">
+        <img src="/images/avatar.png" class="site-logo" alt="">
+        <h1 class="site-title"><span>sethome的橱窗</span> <span>个人博客</span></h1>
+      </a>
+      <div class="menu-btn" role="button" tabindex="0" aria-label="菜单" aria-expanded="false" aria-controls="site-nav"><div class="line"></div></div>
+    </div>
+    <div id="site-nav">
+      <a href="/" class="site-nav">首页 / Home</a>
+<a href="/tag/VvCd9lSL-/" class="site-nav">奇怪的项目 / Project</a>
+<a href="/gallery/" class="site-nav">照片 / Picture</a>
+<a href="/tags" class="site-nav">文章标签 / Article Tags</a>
+<a href="/archives" class="site-nav">文章列表 / Article List</a>
+<a href="/post/about" class="site-nav">关于 / About</a>
+<a href="/post/you-qing-lian-jie" class="site-nav" target="_blank" rel="noopener">友情链接 / ExchangeLink</a>
+    </div>
+  </div>
+  <div class="bottom-container">
+    <div class="social-container">
+      <a class="social-link" href="https://github.com/sethome2" target="_blank" rel="noopener" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+      <a class="social-link" href="https://space.bilibili.com/38527247" target="_blank" rel="noopener" aria-label="哔哩哔哩"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+      <a class="social-link rss" href="/atom.xml" target="_blank" rel="noopener" aria-label="RSS"><i class="fa-solid fa-rss" aria-hidden="true"></i></a>
+    </div>
+    <p class="copyright-notice">除另有声明外，图片不得商用，商业电邮。文章转载与引用请附上链接。本站原创文章及图片未经授权不得用于 AI 模型训练、微调或训练数据集构建。</p>
+    <div class="registration-links">
+      <a href="http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=45012202000129">桂公网安备 45012202000129号</a>
+      <a href="http://www.beian.miit.gov.cn/">桂ICP备2022001235号-1</a>
+    </div>
+  </div>
+</div>
+    <div class="main-container">
+      <div class="content-container" data-aos="fade-up">
+        <div class="post-detail">
+      <h2 class="post-title">浅谈TCP连接</h2>
+      <div class="post-date">2021-09-15</div>
+      <div class="post-content" v-pre>
+<p>唔，这个其实我读《计算机网络——自顶向下方法》（中文第七版）的一个笔记，说不上提炼吧。可以更具页码找到更详细的信息。</p>
+<p>我们常常说TCP/IP协议，但是它们是可以拆分开，TCP只是运行在IP协议上的<strong>可靠，面向链接</strong>的一个协议。同样运行在IP协议上的，还有UDP协议，它更简单，但并没有那么可靠。理论上说，稍加修改，TCP和UDP也可以运行在IP协议以外的其他协议之上。</p>
+<hr>
+<p>我们来简单对比一下这TCP和UDP</p>
+<table>
+<thead>
+<tr>
+<th>特点 （P126）</th>
+<th>UDP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>报文部分</td>
+<td>包含源端口号和目的地端口号(32bit),长度和校验和(32bit)</td>
+</tr>
+<tr>
+<td>特点</td>
+<td>无连接状态，不可靠（发送方不知道接收方是否收到），时延低，占用内存小</td>
+</tr>
+<tr>
+<td>常见应用</td>
+<td>视频电话，语音通信，流媒体传输，远程桌面</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>特点（P154）</th>
+<th>TCP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>报文部分(P154)</td>
+<td>源端口号和目的地端口号(32bit)，序号(seq 32bit)，确认号(32bit)，长度和某些保留备用的选项和接受窗口(32bit)，校验和及数据指指针(32bit)，选项(32bit)</td>
+</tr>
+<tr>
+<td>特点</td>
+<td>三次握手（广为人知了），可靠链接，全双工，点对点</td>
+</tr>
+<tr>
+<td>常见应用</td>
+<td>网络游戏，邮件发送，账户登陆</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p>我们将重点集中在TCP上，在TCP连接的报文部分，含有 序列号Seq 和 确认号（P156）。<br>
+在TCP连接开始时，发起TCP连接的一方会发送一个Seq（通常是随机的0-65535），接受的一方也会生成一个随机的seq，此后每一次传输数据后，seq自身+1。</p>
+<p>确认号（ACK）则是用于表达自己已接受了一个数据，并等待下一个序号的数据到达。</p>
+<p>其实就是双方各自维护自己的一个序列，并确认另一方的序列号</p>
+<h1 id="建立tcp连接三次握手p166">建立TCP连接——三次握手（P166）</h1>
+<p>这是建立TCP之前的动作，客户端把TCP报文的一个标志位（SYN比特）会被置1，然后会随机生成一个序列号（client_isn），发送给服务器。<br>
+服务器在收到后，会返回一个SYN比特区域也为1的数据，其中也包含一个随机生成的序列号（server_ist）。<br>
+客户端收到后，会返回一个SYN比特为0的字节包，按照上文所述，其序列号（client_ist）会比上次客户端发出的+1.</p>
+<h1 id="关闭tcp连接p167">关闭TCP连接（P167）</h1>
+<p>相遇必有分离，在TCP链接关闭时，发起关闭的一方传输TCP报文的一个标志位（FIN比特）会被置1，另一方接收到后返回ACK（接受确认包），同时也发起FIN比特为1的包，等待其返回ACK后，TCP链接就关闭了</p>
+<p>连接建立后，上层协议就可以运作了，包括Qos之类的，一直到操作系统的Socket接口（嵌套字），这个取决于上层协议的制定。</p>
+<p>TCP的这种连接建立方式还引发了另一个问题，就是SYN泛洪攻击（感觉像是有效率的DDos）。客户端不停尝试建立TCP连接，但是建立到一半（比如到第二次握手时）就不再回应服务器的信息，导致服务器一直存储着TCP连接的状态，白白浪费了内存和CPU时间。<br>
+这种情况就有请散列函数上场了，服务器收到TCP建立请求时，先利用源和目的地IP地址和端口号进行散列函数生成自己的序列号（server_ist），并发送给客户机。<br>
+客户机第二次握手时，只需要按上面的方式，重新计算序列号（server_ist），此时只需要比较当前的序列号 == 计算序列号（server_ist） + 1即可。</p>
+<h1 id="tcp拥塞控制-p176">TCP拥塞控制 （P176）</h1>
+<p>大名鼎鼎的Qos，QUIC，DCCP，DCTCP哈哈哈<br>
+不过书中提到了很多方式去解决拥塞问题，但已经比较落后了，包括间隔超时加倍，拥塞探测的方法等等，里面还提到了一些公式去计算这些参数。</p>
+<p>大概就写这么多吧，还有很多上层协议，比如说DNS，Web，HTTP之类的可以讲，但是我没那么厉害（<br>
+不过令我惊讶的是，图论算法在计算机网络里也有广泛应用，它会在网络世界里寻找最短路径（一般不是物理距离上的，而且拥塞情况和时延）来到的目的地服务器，数据中心的路由器也需要这种方法来提高性能。</p>
+      </div>
+      <div class="tag-container"><a href="/tag/qATLQ2rRP/" class="tag">ComputerNetwork</a>
+<a href="/tag/DPgomazXOf/" class="tag">technique</a>
+<a href="/tag/orC5ANx2z/" class="tag">中文</a></div>
+      <div class="next-post"><div class="next">下一篇</div><a href="/post/bei-jing-zhi-xing-tian-an-men-sheng-qi/"><h3 class="post-title">北京之行——天安门升旗</h3></a></div>
+    </div>
+      </div>
+    </div>
+  </div>
+  <button type="button" class="back-to-top" aria-label="回到顶部" title="回到顶部" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <path d="M13.73 4a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+    </svg>
+  </button>
+</body>
+</html>

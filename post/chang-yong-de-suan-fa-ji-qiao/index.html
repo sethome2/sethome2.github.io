@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>常用的算法技巧 | sethome的橱窗 个人博客</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="description" content="稍微和骗分导论分开一下，这里主要是搜集算法竞赛一些常用的代码模板和使用小技巧之类的，欢迎收藏~ 长期更新哦！ # 常用的宏定义 ``` c++ #include &quot;bits/stdc++.h&quot; #define THREE_MAX(a, b, c) (a &gt; b ? (a &gt; c ? a : c) :">
+  <meta name="keywords" content="algorithm,technique,中文">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://unpkg.com/aos@3.0.0-beta.6/dist/aos.css">
+  <link rel="stylesheet" href="/styles/main.css">
+
+  <style>[data-aos]:not(.aos-init) { opacity: 1; transform: none; }</style>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/highlight.min.js"></script>
+  <script defer src="https://unpkg.com/aos@3.0.0-beta.6/dist/aos.js"></script>
+  <script defer src="/media/site.js"></script>
+</head>
+<body>
+  <div id="app" class="main" tabindex="-1">
+    <div class="sidebar">
+  <div class="top-container">
+    <div class="top-header-container">
+      <a class="site-title-container" href="/">
+        <img src="/images/avatar.png" class="site-logo" alt="">
+        <h1 class="site-title"><span>sethome的橱窗</span> <span>个人博客</span></h1>
+      </a>
+      <div class="menu-btn" role="button" tabindex="0" aria-label="菜单" aria-expanded="false" aria-controls="site-nav"><div class="line"></div></div>
+    </div>
+    <div id="site-nav">
+      <a href="/" class="site-nav">首页 / Home</a>
+<a href="/tag/VvCd9lSL-/" class="site-nav">奇怪的项目 / Project</a>
+<a href="/gallery/" class="site-nav">照片 / Picture</a>
+<a href="/tags" class="site-nav">文章标签 / Article Tags</a>
+<a href="/archives" class="site-nav">文章列表 / Article List</a>
+<a href="/post/about" class="site-nav">关于 / About</a>
+<a href="/post/you-qing-lian-jie" class="site-nav" target="_blank" rel="noopener">友情链接 / ExchangeLink</a>
+    </div>
+  </div>
+  <div class="bottom-container">
+    <div class="social-container">
+      <a class="social-link" href="https://github.com/sethome2" target="_blank" rel="noopener" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+      <a class="social-link" href="https://space.bilibili.com/38527247" target="_blank" rel="noopener" aria-label="哔哩哔哩"><i class="fab fa-bilibili" aria-hidden="true"></i></a>
+      <a class="social-link rss" href="/atom.xml" target="_blank" rel="noopener" aria-label="RSS"><i class="fa-solid fa-rss" aria-hidden="true"></i></a>
+    </div>
+    <p class="copyright-notice">除另有声明外，图片不得商用，商业电邮。文章转载与引用请附上链接。本站原创文章及图片未经授权不得用于 AI 模型训练、微调或训练数据集构建。</p>
+    <div class="registration-links">
+      <a href="http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=45012202000129">桂公网安备 45012202000129号</a>
+      <a href="http://www.beian.miit.gov.cn/">桂ICP备2022001235号-1</a>
+    </div>
+  </div>
+</div>
+    <div class="main-container">
+      <div class="content-container" data-aos="fade-up">
+        <div class="post-detail">
+      <h2 class="post-title">常用的算法技巧</h2>
+      <div class="post-date">2022-04-09</div>
+      <div class="post-content" v-pre>
+<p>稍微和骗分导论分开一下，这里主要是搜集算法竞赛一些常用的代码模板和使用小技巧之类的，欢迎收藏~</p>
+<p>长期更新哦！</p>
+<h1 id="常用的宏定义">常用的宏定义</h1>
+<pre><code class="language-c++">#include &quot;bits/stdc++.h&quot;
+#define THREE_MAX(a, b, c) (a &gt; b ? (a &gt; c ? a : c) : (b &gt; c ? b : c)) 
+#define THREE_MIN(a, b, c) (a &gt; b ? (b &gt; c ? c : b) : (a &gt; c ? c : a)) 
+#define DEBUG freopen(&quot;in.txt&quot;,&quot;r+&quot;,stdin);
+#define MAKE freopen(&quot;out.txt&quot;,&quot;w+&quot;,stdout);
+#define FOREACH(a,b) for(int a = 0;a &lt; b;a++)
+#define INIT(a,b) memset(a,b,sizeof(a));
+#define ULL unsigned long long
+#define LL long long
+#define endl '\n'
+using namespace std;
+
+int main()
+{
+    // DEBUG
+    // MAKE
+
+    return 0;
+}
+</code></pre>
+<h2 id="稍微解释一些宏定义的作用">稍微解释一些宏定义的作用</h2>
+<p>DEBUG，可以很方便的调试输入样例，重新定向输入流到文件（再也不需要从文本框粘贴啦）。<br>
+MAKE，打表用。<br>
+FOREACH可以节约打for的时间，还更加简洁，当然这个得看个人习惯，也做不到Qt的Foreach智能</p>
+<h1 id="线性素数筛">线性素数筛</h1>
+<pre><code class="language-c++">bool is_prime[1000001] = {};
+
+void produce()
+{
+  memset(&amp;is_prime, 1, sizeof(is_prime));
+  is_prime[0] = is_prime[1] = 0;
+  for (unsigned long long i = 2; i &lt;= 1000000; i++)
+  {
+    if (i * i &lt;= 1000000)
+      for (unsigned long long j = i * i; j &lt;= 1000000; j += i)
+        is_prime[j] = 0;
+  }
+}
+</code></pre>
+<p>素数打表（遇到就可以直接cv了wwwww,1000001个）<br>
+<a href="/downloads/chang-yong-de-suan-fa-ji-qiao/prime.txt">素数打表文件</a></p>
+<p>利用小费马定理的玄学素数筛（因为太玄学又不大用得到就删去了，知道有这个东西就行）</p>
+<pre><code class="language-c++">
+</code></pre>
+<p>关闭C++的cout cin刷新与绑定，加快读取读入速度</p>
+<pre><code class="language-c++">std::ios::sync_with_stdio(false);
+std::cin.tie(0); 
+std::cout.tie(0);
+</code></pre>
+      </div>
+      <div class="tag-container"><a href="/tag/AxMbzInct/" class="tag">algorithm</a>
+<a href="/tag/DPgomazXOf/" class="tag">technique</a>
+<a href="/tag/orC5ANx2z/" class="tag">中文</a></div>
+      <div class="next-post"><div class="next">下一篇</div><a href="/post/bei-bao-dp/"><h3 class="post-title">背包DP问题+动态规划 保姆级教程 包教包会</h3></a></div>
+    </div>
+      </div>
+    </div>
+  </div>
+  <button type="button" class="back-to-top" aria-label="回到顶部" title="回到顶部" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <path d="M13.73 4a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+    </svg>
+  </button>
+</body>
+</html>
